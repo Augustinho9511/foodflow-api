@@ -1,4 +1,4 @@
-package com.FoodFlow.FoodFlow;
+package com.foodflow;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
