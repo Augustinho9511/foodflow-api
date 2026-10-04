@@ -33,6 +33,9 @@ public class OrderItem {
     @Column(nullable = false)
     private BigDecimal unitPrice;
 
+    @NotNull(message = "Price cannot be null")
+    private BigDecimal price;
+
     @NotNull
     @Column(nullable = false)
     private BigDecimal subtotal;

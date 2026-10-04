@@ -5,5 +5,6 @@ public enum OrderStatus {
     IN_PREPARATION,
     OUT_FOR_DELIVERY,
     DELIVERED,
-    CANCELED
+    CANCELED,
+    PENDING
 }
