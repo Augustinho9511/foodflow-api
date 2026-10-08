@@ -31,16 +31,19 @@ public class UserService {
 
     public User findUserById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));    }
+                .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));
+    }
 
     public User updateUser(Long id, User updatedUser) {
-        User existingUser = findUserById(id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
 
-        existingUser.setName(updatedUser.getName());
-        existingUser.setPassword(updatedUser.getPassword());
-        existingUser.setRole(updatedUser.getRole());
+        user.setName(updatedUser.getName());
+        user.setEmail(updatedUser.getEmail());
+        user.setPassword(updatedUser.getPassword());
+        user.setRole(updatedUser.getRole());
 
-        return userRepository.save(existingUser);
+        return userRepository.save(user);
     }
 
     public void deleteUser(Long id) {

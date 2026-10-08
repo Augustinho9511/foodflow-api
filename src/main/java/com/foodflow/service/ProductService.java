@@ -22,7 +22,8 @@ public class ProductService {
 
     public Product findProductById(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));    }
+                .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));
+    }
 
     public List<Product> findAllProducts() {
         return productRepository.findAll();
