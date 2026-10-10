@@ -16,10 +16,6 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    public Product createProduct(Product product) {
-        return productRepository.save(product);
-    }
-
     public Product findProductById(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));
@@ -35,6 +31,10 @@ public class ProductService {
 
     public List<Product> findProductsByCategory(String category) {
         return productRepository.findByCategory(category);
+    }
+
+    public Product createProduct(Product product) {
+        return productRepository.save(product);
     }
 
     public Product updateProduct(Long id, Product updateProduct) {
