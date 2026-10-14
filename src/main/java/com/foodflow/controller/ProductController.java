@@ -1,10 +1,13 @@
 package com.foodflow.controller;
 
 
+import com.foodflow.dto.product.ProductRequestDTO;
+import com.foodflow.dto.product.ProductResponseDTO;
 import com.foodflow.model.entity.Product;
 import com.foodflow.repository.ProductRepository;
 import com.foodflow.service.ProductService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,38 +24,38 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> findProductById(@PathVariable Long id) {
-        Product product = productService.findProductById(id);
+    public ResponseEntity<ProductResponseDTO> findProductById(@PathVariable Long id) {
+        ProductResponseDTO product = productService.findById(id);
         return ResponseEntity.ok().body(product);
     }
 
-    @GetMapping("/product")
-    public ResponseEntity<List<Product>> findAllProduct(){
-        List<Product> products = productService.findAllProducts();
+    @GetMapping
+    public ResponseEntity<List<ProductResponseDTO>> findAllProduct(){
+        List<ProductResponseDTO> products = productService.findAll();
         return ResponseEntity.ok().body(products);
     }
 
     @GetMapping("/active")
-    public ResponseEntity<List<Product>> findActiveProducts() {
-        List<Product> products = productService.findActiveProducts();
+    public ResponseEntity<List<ProductResponseDTO>> findActiveProducts() {
+        List<ProductResponseDTO> products = productService.findActiveProducts();
         return ResponseEntity.ok(products);
     }
 
     @GetMapping("/category")
-    public ResponseEntity<List<Product>> findProductByCategory(@RequestParam String category){
-        List<Product> products = productService.findProductsByCategory(category);
+    public ResponseEntity<List<ProductResponseDTO>> findProductByCategory(@RequestParam String category){
+        List<ProductResponseDTO> products = productService.findProductsByCategory(category);
         return ResponseEntity.ok().body(products);
     }
 
     @PostMapping
-    public ResponseEntity<Product> createProduct(@Valid @RequestBody Product product) {
-        Product newProduct = productService.createProduct(product);
-        return ResponseEntity.ok().body(newProduct);
+    public ResponseEntity<ProductResponseDTO> createProduct(@Valid @RequestBody ProductRequestDTO requestDTO) {
+        ProductResponseDTO newProduct = productService.createProduct(requestDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(newProduct);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @Valid @RequestBody Product product) {
-        Product updateProduct = productService.updateProduct(id, product);
+    public ResponseEntity<ProductResponseDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRequestDTO requestDTO) {
+        ProductResponseDTO updateProduct = productService.updateProduct(id, requestDTO);
         return ResponseEntity.ok().body(updateProduct);
     }
 

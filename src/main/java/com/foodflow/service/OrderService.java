@@ -1,11 +1,15 @@
 package com.foodflow.service;
 
+import com.foodflow.dto.order.OrderItemResponseDTO;
+import com.foodflow.dto.order.OrderRequestDTO;
+import com.foodflow.dto.order.OrderResponseDTO;
 import com.foodflow.exception.BusinessException;
 import com.foodflow.model.entity.Order;
 import com.foodflow.model.entity.OrderItem;
 import com.foodflow.model.entity.Product;
 import com.foodflow.model.entity.User;
 import com.foodflow.model.enums.OrderStatus;
+import com.foodflow.repository.OrderItemRepository;
 import com.foodflow.repository.OrderRepository;
 import com.foodflow.repository.ProductRepository;
 import com.foodflow.repository.UserRepository;
@@ -13,7 +17,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class OrderService {
@@ -21,59 +28,114 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
+    private final OrderItemRepository orderItemRepository;
 
-    public OrderService(OrderRepository orderRepository, UserRepository userRepository, ProductRepository productRepository) {
+    public OrderService(OrderRepository orderRepository,
+                        UserRepository userRepository,
+                        ProductRepository productRepository,
+                        OrderItemRepository orderItemRepository) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     @Transactional
-    public Order createOrder(Order order) {
-        User user = userRepository.findById(order.getUser().getId())
-                .orElseThrow(() -> new BusinessException("User not found with ID: " + order.getUser().getId()));
+    public OrderResponseDTO createOrder(OrderRequestDTO requestDTO) {
+        User user = userRepository.findById(requestDTO.getUserId())
+                .orElseThrow(() -> new BusinessException("User not found with ID: " + requestDTO.getUserId()));
 
-        order.setUser(user);
-        order.setStatus(OrderStatus.PENDING);
-
-        BigDecimal totalAmount = BigDecimal.ZERO;
-
-        if (order.getItems() != null && !order.getItems().isEmpty()) {
-            for (OrderItem item : order.getItems()) {
-                Product product = productRepository.findById(item.getProduct().getId())
-                        .orElseThrow(() -> new BusinessException("Product not found with ID: " + item.getProduct().getId()));
-
-                item.setProduct(product);
-                item.setPrice(product.getPrice());
-                item.setOrder(order);
-
-                BigDecimal itemTotal = product.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-                totalAmount = totalAmount.add(itemTotal);
-            }
-        } else {
+        if (requestDTO.getItems() == null || requestDTO.getItems().isEmpty()) {
             throw new BusinessException("An order must contain at least one item.");
         }
 
-        order.setTotalAmount(totalAmount);
+        Order order = new Order();
+        order.setUser(user);
+        order.setStatus(OrderStatus.PENDING);
+        order.setCreatedAt(LocalDateTime.now());
+        order.setDeliveryFee(BigDecimal.ZERO);
+        order.setTotalAmount(BigDecimal.ZERO);
 
-        return orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
+
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        List<OrderItem> savedOrderItems = new ArrayList<>();
+        for (var itemDTO : requestDTO.getItems()) {
+            Product product = productRepository.findById(itemDTO.getProductId())
+                    .orElseThrow(() -> new BusinessException("Product not found with ID: " + itemDTO.getProductId()));
+
+            BigDecimal unitPrice = product.getPrice();
+            BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(itemDTO.getQuantity()));
+
+            OrderItem item = new OrderItem();
+            item.setOrder(savedOrder);
+            item.setProduct(product);
+            item.setQuantity(itemDTO.getQuantity());
+            item.setUnitPrice(unitPrice);
+            item.setPrice(unitPrice);
+            item.setSubtotal(subtotal);
+            OrderItem savedItem = orderItemRepository.save(item);
+            savedOrderItems.add(savedItem);
+
+            totalAmount = totalAmount.add(subtotal);
+        }
+
+        savedOrder.setTotalAmount(totalAmount);
+        savedOrder.setItems(savedOrderItems);
+
+        Order finalSavedOrder = orderRepository.save(savedOrder);
+
+        return toResponseDTO(finalSavedOrder);
     }
 
-    public Order findOrderById(Long id) {
-        return orderRepository.findById(id)
+    public OrderResponseDTO findOrderById(Long id) {
+        Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));
+        return toResponseDTO(order);
     }
 
-    public List<Order> findOrdersByUserId(Long userId) {
+    public List<OrderResponseDTO> findOrdersByUserId(Long userId) {
         if (!userRepository.existsById(userId)) {
             throw new BusinessException("User not found with ID: " + userId);
         }
-        return orderRepository.findByUserId(userId);
+        return orderRepository.findByUserId(userId).stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
-    public Order updateOrderStatus(Long id, OrderStatus orderStatus) {
-        Order order = findOrderById(id);
+    public OrderResponseDTO updateOrderStatus(Long id, OrderStatus orderStatus) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));
+
         order.setStatus(orderStatus);
-        return orderRepository.save(order);
+        Order updatedOrder = orderRepository.save(order);
+
+        return toResponseDTO(updatedOrder);
+    }
+
+    private OrderResponseDTO toResponseDTO(Order order) {
+        OrderResponseDTO dto = new OrderResponseDTO();
+        dto.setId(order.getId());
+        dto.setUserName(order.getUser() != null ? order.getUser().getName() : null);
+        dto.setStatus(order.getStatus());
+        dto.setTotalAmount(order.getTotalAmount());
+        dto.setDeliveryFee(order.getDeliveryFee());
+        dto.setCreatedAt(order.getCreatedAt());
+
+        if (order.getItems() != null) {
+            List<OrderItemResponseDTO> itemDTOs = order.getItems().stream().map(item -> {
+                OrderItemResponseDTO itemDTO = new OrderItemResponseDTO();
+                itemDTO.setId(item.getId());
+                itemDTO.setProductName(item.getProduct() != null ? item.getProduct().getName() : null);
+                itemDTO.setQuantity(item.getQuantity());
+                itemDTO.setUnitPrice(item.getUnitPrice());
+                itemDTO.setSubtotal(item.getSubtotal());
+                return itemDTO;
+            }).collect(Collectors.toList());
+
+            dto.setItems(itemDTOs);
+        }
+
+        return dto;
     }
 }

@@ -29,8 +29,8 @@ public class OrderItem {
     @Column(nullable = false)
     private int quantity;
 
-    @NotNull
-    @Column(nullable = false)
+    @NotNull(message = "Price cannot be null")
+    @Column(name = "unit_price", nullable = false)
     private BigDecimal unitPrice;
 
     @NotNull(message = "Price cannot be null")

@@ -1,7 +1,8 @@
 package com.foodflow.controller;
 
 
-import com.foodflow.model.entity.User;
+import com.foodflow.dto.user.UserRequestDTO;
+import com.foodflow.dto.user.UserResponseDTO;
 import com.foodflow.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,31 +22,31 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<User>> findAllUsers() {
-        List<User> users = userService.findAllUsers();
+    public ResponseEntity<List<UserResponseDTO>> findAllUsers() {
+        List<UserResponseDTO> users = userService.findAllUsers();
         return ResponseEntity.ok().body(users);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> findUserById(@PathVariable Long id) {
-        User user = userService.findUserById(id);
+    public ResponseEntity<UserResponseDTO> findUserById(@PathVariable Long id) {
+        UserResponseDTO user = userService.findUserById(id);
         return  ResponseEntity.ok(user);
     }
 
     @PostMapping
-    public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
-        User newUser = userService.createUser(user);
+    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO requestDTO) {
+        UserResponseDTO newUser = userService.createUser(requestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(newUser);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id,@Valid @RequestBody User user) {
-        User updateUser = userService.updateUser(id, user);
+    public ResponseEntity<UserResponseDTO> updateUser(@PathVariable Long id,@Valid @RequestBody UserRequestDTO requestDTO) {
+        UserResponseDTO updateUser = userService.updateUser(id, requestDTO);
         return ResponseEntity.ok(updateUser);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<User> deleteUserById(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteUserById(@PathVariable Long id) {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
