@@ -103,11 +103,29 @@ public class OrderService {
                 .collect(Collectors.toList());
     }
 
-    public OrderResponseDTO updateOrderStatus(Long id, OrderStatus orderStatus) {
+    public OrderResponseDTO updateOrderStatus(Long id, OrderStatus newStatus) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));
 
-        order.setStatus(orderStatus);
+        if (order.getStatus() == OrderStatus.DELIVERED || order.getStatus() == OrderStatus.CANCELLED) {
+            throw new BusinessException("Cannot modify an order that is already " + order.getStatus());
+        }
+
+        order.setStatus(newStatus);
+        Order updatedOrder = orderRepository.save(order);
+
+        return toResponseDTO(updatedOrder);
+    }
+
+    public OrderResponseDTO cancelOrder(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Order not found with ID: " + id));
+
+        if (order.getStatus() == OrderStatus.OUT_FOR_DELIVERY || order.getStatus() == OrderStatus.DELIVERED) {
+            throw new BusinessException("Cannot cancel an order that is already out for delivery or delivered.");
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
         Order updatedOrder = orderRepository.save(order);
 
         return toResponseDTO(updatedOrder);
@@ -137,5 +155,21 @@ public class OrderService {
         }
 
         return dto;
+    }
+
+    public List<OrderResponseDTO> findActiveOrdersByUserId(Long userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new BusinessException("User not found with ID: " + userId);
+        }
+
+        List<OrderStatus> activeStatuses = List.of(
+            OrderStatus.PENDING,
+            OrderStatus.IN_PREPARATION,
+            OrderStatus.OUT_FOR_DELIVERY
+        );
+
+        return orderRepository.findByUserIdAndStatusIn(userId, activeStatuses).stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
     }
 }

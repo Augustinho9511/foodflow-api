@@ -41,9 +41,19 @@ public class OrderController {
         return ResponseEntity.ok(userOrders);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{id}/status")
     public ResponseEntity<OrderResponseDTO> updateOrderStatus(@PathVariable Long id, @RequestParam OrderStatus orderStatus) {
         OrderResponseDTO updateOrder = orderService.updateOrderStatus(id, orderStatus);
         return ResponseEntity.ok(updateOrder);
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<OrderResponseDTO> cancelOrder(@PathVariable Long id) {
+        return ResponseEntity.ok(orderService.cancelOrder(id));
+    }
+
+    @GetMapping("/user/{userId}/active")
+    public ResponseEntity<List<OrderResponseDTO>> findActiveOrdersByUserId(@PathVariable Long userId) {
+        return ResponseEntity.ok(orderService.findActiveOrdersByUserId(userId));
     }
 }
