@@ -37,7 +37,7 @@ class ProductServiceTest {
 
         when(productRepository.findById(productId)).thenReturn(Optional.of(mockProduct));
 
-        ProductResponseDTO result = productService.findById(productId);
+        ProductResponseDTO result = productService.findProductById(productId);
 
         assertNotNull(result);
         assertEquals("Hambúrguer", result.getName());
@@ -50,7 +50,7 @@ class ProductServiceTest {
         when(productRepository.findById(productId)).thenReturn(Optional.empty());
 
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            productService.findById(productId);
+            productService.findProductById(productId);
         });
 
         assertEquals("Product not found with id: " + productId, exception.getMessage());

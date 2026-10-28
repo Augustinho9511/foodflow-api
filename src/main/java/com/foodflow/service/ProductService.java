@@ -19,7 +19,7 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    public ProductResponseDTO findById(Long id) {
+    public ProductResponseDTO findProductById(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Product not found with id: " + id));
         return toResponseDTO(product);

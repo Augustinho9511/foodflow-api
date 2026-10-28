@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/products")
+@RequestMapping("/api/products")
 public class ProductController {
 
     private final ProductService productService;
@@ -25,7 +25,7 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponseDTO> findProductById(@PathVariable Long id) {
-        ProductResponseDTO product = productService.findById(id);
+        ProductResponseDTO product = productService.findProductById(id);
         return ResponseEntity.ok().body(product);
     }
 
