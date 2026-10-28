@@ -1,12 +1,9 @@
 package com.foodflow.service;
 
-import com.foodflow.dto.order.OrderItemRequestDTO;
-import com.foodflow.dto.order.OrderRequestDTO;
+
 import com.foodflow.dto.order.OrderResponseDTO;
 import com.foodflow.exception.BusinessException;
 import com.foodflow.model.entity.Order;
-import com.foodflow.model.entity.Product;
-import com.foodflow.model.entity.User;
 import com.foodflow.model.enums.OrderStatus;
 import com.foodflow.repository.OrderItemRepository;
 import com.foodflow.repository.OrderRepository;
@@ -18,7 +15,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
