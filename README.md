@@ -112,9 +112,11 @@ O sistema valida rigorosamente os dados enviados via requisição. Caso haja fal
    spring.jpa.hibernate.ddl-auto=update
 
 4. **Execute os testes automatizados:**
+
    mvn test
 
-5. **Inicie a aplicação:**
+6. **Inicie a aplicação:**
+
    mvn spring-boot:run
 
 ---
