@@ -104,14 +104,17 @@ O sistema valida rigorosamente os dados enviados via requisição. Caso haja fal
 
 2. **Configure as credenciais do seu banco PostgreSQL** no arquivo `src/main/resources/application.properties`:
    spring.datasource.url=jdbc:postgresql://localhost:5432/foodflow_db
+   
    spring.datasource.username=seu_usuario
+   
    spring.datasource.password=sua_senha
+   
    spring.jpa.hibernate.ddl-auto=update
 
-3. **Execute os testes automatizados:**
+4. **Execute os testes automatizados:**
    mvn test
 
-4. **Inicie a aplicação:**
+5. **Inicie a aplicação:**
    mvn spring-boot:run
 
 ---
