@@ -78,8 +78,8 @@ O sistema valida rigorosamente os dados enviados via requisição. Caso haja fal
     "price": "Product price must be greater than zero",
     "name": "Product name cannot be blank"
   }
-
-  Violação de Regra de Negócio (422 Unprocessable Entity): Retorna um objeto ErrorResponse detalhado.
+  
+Violação de Regra de Negócio (422 Unprocessable Entity): Retorna um objeto ErrorResponse detalhado.
 
 JSON
 {
