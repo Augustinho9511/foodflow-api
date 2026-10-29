@@ -107,9 +107,13 @@ Configure as credenciais do seu banco PostgreSQL no arquivo src/main/resources/a
 
 Properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/foodflow_db
+
 spring.datasource.username=seu_usuario
+
 spring.datasource.password=sua_senha
+
 spring.jpa.hibernate.ddl-auto=update
+
 Execute os testes automatizados para garantir que tudo está funcionando:
 
 Bash
