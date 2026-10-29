@@ -78,3 +78,46 @@ O sistema valida rigorosamente os dados enviados via requisição. Caso haja fal
     "price": "Product price must be greater than zero",
     "name": "Product name cannot be blank"
   }
+
+  Violação de Regra de Negócio (422 Unprocessable Entity): Retorna um objeto ErrorResponse detalhado.
+
+JSON
+{
+  "timestamp": "2026-10-29T14:30:00",
+  "status": 422,
+  "error": "Business Rule Violation",
+  "message": "Product not found with ID: 5",
+  "path": "/api/orders"
+}
+⚙️ Como Executar o Projeto Localmente
+Pré-requisitos
+Java 21 instalado
+
+Maven instalado
+
+PostgreSQL rodando localmente
+
+Passo a passo
+Clone o repositório:
+
+Bash
+git clone [https://github.com/seu-usuario/foodflow.git](https://github.com/seu-usuario/foodflow.git)
+cd foodflow
+Configure as credenciais do seu banco PostgreSQL no arquivo src/main/resources/application.properties:
+
+Properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/foodflow_db
+spring.datasource.username=seu_usuario
+spring.datasource.password=sua_senha
+spring.jpa.hibernate.ddl-auto=update
+Execute os testes automatizados para garantir que tudo está funcionando:
+
+Bash
+mvn test
+Inicie a aplicação:
+
+Bash
+mvn spring-boot:run
+
+👨‍💻 Autor
+Desenvolvido por Pedro 🚀
