@@ -6,11 +6,10 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-
 @Getter
 @Setter
 @AllArgsConstructor
-public class ErrorResponse extends RuntimeException {
+public class ErrorResponse {
 
     private LocalDateTime timestamp;
     private int status;

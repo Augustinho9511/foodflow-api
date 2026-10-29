@@ -42,7 +42,7 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/status")
-    public ResponseEntity<OrderResponseDTO> updateOrderStatus(@PathVariable Long id, @RequestParam OrderStatus orderStatus) {
+    public ResponseEntity<OrderResponseDTO> updateOrderStatus(@PathVariable Long id, @Valid @RequestParam OrderStatus orderStatus) {
         OrderResponseDTO updateOrder = orderService.updateOrderStatus(id, orderStatus);
         return ResponseEntity.ok(updateOrder);
     }
