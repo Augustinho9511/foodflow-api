@@ -1,124 +1,104 @@
 # 🍔 FoodFlow API
 
-> Uma API RESTful moderna e robusta para gerenciamento de pedidos de delivery de comida, desenvolvida com as melhores práticas de mercado, arquitetura limpa e alta segurança.
+A robust, modern RESTful API for managing food delivery orders. Built with Java 21 and Spring Boot, following enterprise best practices, clean architecture, and standard security controls.
 
 ---
 
-## 🚀 Sobre o Projeto
+## 🚀 About the Project
 
-O **FoodFlow** foi projetado para simular o backend completo de um sistema de delivery (estilo iFood/Rappi). O sistema gerencia usuários, catálogo de produtos e criação/controle de pedidos, garantindo integridade transacional, validações rigorosas de dados e controle de acesso baseado em perfis (RBAC).
-
----
-
-## 🛠️ Tecnologias e Ferramentas
-
-* **Java 21**
-* **Spring Boot 3+**
-* **Spring Data JPA / Hibernate**
-* **Spring Security** (Autenticação e Autorização por Perfis)
-* **Bean Validation** (Validação de dados de entrada)
-* **PostgreSQL** (Banco de dados relacional)
-* **JUnit 5 & MockMvc** (Testes unitários e de integração)
-* **Lombok** (Redução de código boilerplate)
-* **Maven** (Gerenciamento de dependências)
+**FoodFlow** serves as the core backend engine for a delivery ecosystem. It handles user management, product catalog maintenance, order processing, transactional integrity, and role-based access control (RBAC).
 
 ---
 
-## 📐 Arquitetura e Padrões de Projeto
+## 🛠️ Tech Stack & Tools
 
-* **Arquitetura em Camadas:** Separação clara entre Controller, Service, Repository e Model.
-* **DTO Pattern:** Utilização de objetos de transferência de dados para desacoplar as entidades do banco das requisições externas.
-* **Global Exception Handler:** Tratamento centralizado de exceções retornando códigos de status HTTP padronizados (400, 422, 500) e mensagens claras.
-* **Cálculo de Pedidos Seguro:** O backend calcula automaticamente o valor total dos pedidos com base nos preços reais cadastrados no banco de dados.
-
----
-
-## 🔒 Controle de Acesso (RBAC)
-
-O sistema possui dois perfis de acesso gerenciados pelo enum UserRole:
-* **`ROLE_CUSTOMER` (Cliente):** Pode se cadastrar, consultar o cardápio, criar pedidos e acompanhar seu próprio histórico.
-* **`ROLE_ADMIN` (Administrador):** Possui privilégios elevados para gerenciar o catálogo de produtos e gerenciar usuários.
+* **Core:** Java 21 | Spring Boot 3+
+* **Security:** Spring Security (BCrypt password encoding)
+* **Data Access:** Spring Data JPA | Hibernate
+* **Database & Migrations:** PostgreSQL | Flyway
+* **Validation:** Jakarta Bean Validation
+* **Build Tool:** Gradle
+* **Testing:** JUnit 5 | MockMvc
+* **Utilities:** Lombok
 
 ---
 
-## 📡 Principais Endpoints da API
+## 📐 Architecture & Key Patterns
 
-### 👥 Usuários (`/api/users`)
-* `POST /api/users` — Cadastra um novo usuário / cliente.
-* `GET /api/users` — Lista todos os usuários (Exclusivo ADMIN).
-* `GET /api/users/{id}` — Busca um usuário por ID.
-* `PUT /api/users/{id}` — Atualiza os dados de um usuário.
-* `DELETE /api/users/{id}` — Remove um usuário (Exclusivo ADMIN).
-
-### 🍕 Produtos / Cardápio (`/api/products`)
-* `GET /api/products` — Lista todos os produtos cadastrados.
-* `GET /api/products/{id}` — Busca um produto específico por ID.
-* `GET /api/products/active` — Lista apenas os produtos ativos.
-* `GET /api/products/category?category=...` — Filtra produtos por categoria.
-* `POST /api/products` — Cadastra um novo produto (Exclusivo ADMIN).
-* `PUT /api/products/{id}` — Atualiza um produto existente (Exclusivo ADMIN).
-* `DELETE /api/products/{id}` — Remove um produto (Exclusivo ADMIN).
-
-### 📦 Pedidos (`/api/orders`)
-* `POST /api/orders` — Cria um novo pedido (valida estoque, existência do usuário e calcula total).
-* `GET /api/orders/{id}` — Busca os detalhes de um pedido.
-* `GET /api/orders/user/{userId}` — Lista o histórico de pedidos de um usuário.
-* `PATCH /api/orders/{id}/status` — Atualiza o status do pedido.
-* `POST /api/orders/{id}/cancel` — Cancela um pedido.
+* **Layered Architecture:** Strict separation between `Controller`, `Service`, `Repository`, and `Model`.
+* **DTO Pattern:** Decouples domain entities from HTTP request/response payloads.
+* **Global Exception Handling:** Centralized handling returning standardized HTTP status codes (`400`, `401`, `404`, `422`, `500`).
+* **Server-Side Order Calculation:** Order totals are calculated on the backend using validated database pricing to prevent client-side tampering.
+* **Database Versioning:** Database schema changes are tracked and executed via Flyway migrations.
 
 ---
 
-## 🧪 Tratamento de Erros e Validações
+## 🔒 Access Control & Security (RBAC)
 
-O sistema valida rigorosamente os dados enviados via requisição. Caso haja falhas, a API retorna respostas estruturadas:
+User privileges are managed via the `UserRole` enum:
 
-### 1. Erro de Validação (400 Bad Request)
-    {
-      "price": "Product price must be greater than zero",
-      "name": "Product name cannot be blank"
-    }
-
-### 2. Violação de Regra de Negócio (422 Unprocessable Entity)
-    {
-      "timestamp": "2026-10-29T14:30:00",
-      "status": 422,
-      "error": "Business Rule Violation",
-      "message": "Product not found with ID: 5",
-      "path": "/api/orders"
-    }
+* **`ROLE_CUSTOMER`**: Can register, browse active products, place orders, and view personal order history.
+* **`ROLE_ADMIN`**: Elevated privileges to manage the product catalog, view all system users, and manage system resources.
 
 ---
 
-## ⚙️ Como Executar o Projeto Localmente
+## 📡 API Endpoints
 
-### Pré-requisitos
-* Java 21 instalado
-* Maven instalado
-* PostgreSQL rodando localmente
+### 🔐 Authentication (`/api/auth`)
+* `POST /api/auth/login` — Authenticates user credentials (BCrypt check) and returns user profile data & role.
 
-### Passo a passo
+### 👥 Users (`/api/users`)
+* `POST /api/users` — Registers a new user.
+* `GET /api/users` — Lists all users (*ADMIN only*).
+* `GET /api/users/{id}` — Retrieves user details by ID.
+* `PUT /api/users/{id}` — Updates user information.
+* `DELETE /api/users/{id}` — Deletes a user (*ADMIN only*).
 
-1. **Clone o repositório:**
-   git clone https://github.com/seu-usuario/foodflow.git
+### 🍕 Products (`/api/products`)
+* `GET /api/products` — Lists all registered products.
+* `GET /api/products/active` — Lists active products available for order.
+* `GET /api/products/{id}` — Fetches product details by ID.
+* `GET /api/products/category?category=...` — Filters products by category.
+* `POST /api/products` — Creates a new product (*ADMIN only*).
+* `PUT /api/products/{id}` — Updates product details (*ADMIN only*).
+* `DELETE /api/products/{id}` — Removes a product (*ADMIN only*).
+
+### 📦 Orders (`/api/orders`)
+* `POST /api/orders` — Places a new order (validates user, items, stock, and calculates total).
+* `GET /api/orders/{id}` — Retrieves order details.
+* `GET /api/orders/user/{userId}` — Fetches order history for a specific user.
+* `PATCH /api/orders/{id}/status` — Updates order progress status.
+* `POST /api/orders/{id}/cancel` — Cancels an order.
+
+---
+
+## ⚙️ How to Run the Backend Locally
+
+### Prerequisites
+* Java 21 JDK installed
+* PostgreSQL instance running locally
+
+### Configuration
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/your-username/foodflow.git](https://github.com/your-username/foodflow.git)
    cd foodflow
 
-2. **Configure as credenciais do seu banco PostgreSQL** no arquivo `src/main/resources/application.properties`:
-   spring.datasource.url=jdbc:postgresql://localhost:5432/foodflow_db
+2. **Configure database credentials in**  `src/main/resources/application.properties`:
+   spring.datasource.url=jdbc:postgresql://localhost:5432/foodflow
+
+   spring.datasource.username=your_postgres_user
+
+   spring.datasource.password=your_postgres_password  
+
+4. **Run automated tests:**
+
+   ./gradlew test
+
+6. **Start the application:**
+
+    ./gradlew bootRun
    
-   spring.datasource.username=seu_usuario
-   
-   spring.datasource.password=sua_senha
-   
-   spring.jpa.hibernate.ddl-auto=update
-
-4. **Execute os testes automatizados:**
-
-   mvn test
-
-6. **Inicie a aplicação:**
-
-   mvn spring-boot:run
-
 ---
 
 ## 👨‍💻 Autor
