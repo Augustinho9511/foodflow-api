@@ -1,11 +1,14 @@
 package com.foodflow.service;
 
 
+import ch.qos.logback.classic.encoder.JsonEncoder;
 import com.foodflow.dto.user.UserRequestDTO;
 import com.foodflow.dto.user.UserResponseDTO;
 import com.foodflow.exception.BusinessException;
 import com.foodflow.model.entity.User;
 import com.foodflow.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,6 +19,9 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -29,7 +35,7 @@ public class UserService {
         User user = new User();
         user.setName(requestDTO.getName());
         user.setEmail(requestDTO.getEmail());
-        user.setPassword(requestDTO.getPassword());
+        user.setPassword(passwordEncoder.encode(requestDTO.getPassword()));
         user.setRole(requestDTO.getRole());
 
         User savedUser = userRepository.save(user);
