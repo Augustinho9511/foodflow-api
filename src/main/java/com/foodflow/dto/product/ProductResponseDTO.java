@@ -15,4 +15,5 @@ public class ProductResponseDTO {
     private BigDecimal price;
     private String category;
     private Boolean active;
+    private String imageUrl;
 }

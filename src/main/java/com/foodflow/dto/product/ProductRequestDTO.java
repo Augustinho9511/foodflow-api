@@ -27,4 +27,6 @@ public class ProductRequestDTO {
     private String category;
 
     private Boolean active;
+
+    private String imageUrl;
 }

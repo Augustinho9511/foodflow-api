@@ -38,4 +38,6 @@
         @Column(nullable = false)
         private String category;
 
+        @Column(name = "image_url", columnDefinition = "TEXT")
+        private String imageUrl;
     }

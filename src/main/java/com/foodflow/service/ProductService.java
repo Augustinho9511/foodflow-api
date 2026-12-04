@@ -4,7 +4,10 @@ import com.foodflow.dto.product.ProductRequestDTO;
 import com.foodflow.dto.product.ProductResponseDTO;
 import com.foodflow.exception.BusinessException;
 import com.foodflow.model.entity.Product;
+import com.foodflow.repository.OrderItemRepository;
 import com.foodflow.repository.ProductRepository;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,9 +17,11 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final OrderItemRepository orderItemRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository, OrderItemRepository orderItemRepository) {
         this.productRepository = productRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     public ProductResponseDTO findProductById(Long id) {
@@ -49,6 +54,7 @@ public class ProductService {
         product.setDescription(requestDTO.getDescription());
         product.setPrice(requestDTO.getPrice());
         product.setCategory(requestDTO.getCategory());
+        product.setImageUrl(requestDTO.getImageUrl());
         product.setActive(requestDTO.getActive() != null ? requestDTO.getActive() : true);
 
         Product savedProduct = productRepository.save(product);
@@ -71,11 +77,17 @@ public class ProductService {
         return toResponseDTO(updatedProduct);
     }
 
+    @Transactional
     public void deleteProduct(Long id) {
-        if (!productRepository.existsById(id)) {
-            throw new BusinessException("Product not found with ID: " + id);
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado"));
+
+        if (orderItemRepository.existsByProductId(id)) {
+            product.setActive(false);
+            productRepository.save(product);
+        } else {
+            productRepository.delete(product);
         }
-        productRepository.deleteById(id);
     }
 
     private ProductResponseDTO toResponseDTO(Product product) {
@@ -86,6 +98,7 @@ public class ProductService {
         dto.setPrice(product.getPrice());
         dto.setCategory(product.getCategory());
         dto.setActive(product.getActive());
+        dto.setImageUrl(product.getImageUrl());
         return dto;
     }
 }
