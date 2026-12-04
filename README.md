@@ -101,6 +101,6 @@ User privileges are managed via the `UserRole` enum:
    
 ---
 
-## 👨‍💻 Autor
+## 👨‍💻Author
 
-Desenvolvido por **Pedro** 🚀
+Developed by **Pedro** 🚀
