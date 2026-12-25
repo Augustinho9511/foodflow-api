@@ -81,7 +81,7 @@ User privileges are managed via the `UserRole` enum:
 ### Configuration
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/your-username/foodflow.git](https://github.com/your-username/foodflow.git)
+   git clone [https://github.com/your-username/foodflow-API.git](https://github.com/your-username/foodflow-API.git)
    cd foodflow
 
 2. **Configure database credentials in**  `src/main/resources/application.properties`:
